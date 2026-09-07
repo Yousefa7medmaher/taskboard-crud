@@ -1,0 +1,91 @@
+name: Deploy Taskboard CRUD
+
+on:
+  push:
+    tags:
+      - "deploy-*"
+      - "destroy-*"
+
+concurrency:
+  group: ${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  TOOLING_REPOSITORY: Yousefa7medmaher/github-reusable-deployments
+  TOOLING_REF: main
+  IMAGE_NAME: yousef2005/taskboard-crud
+  DOMAIN: jooahmed.is-a.dev
+
+jobs:
+  parse-tag:
+    runs-on: ubuntu-latest
+    outputs:
+      action: ${{ steps.parse.outputs.action }}
+      service_name: ${{ steps.parse.outputs.service_name }}
+      project_name: ${{ steps.parse.outputs.project_name }}
+      environment: ${{ steps.parse.outputs.environment }}
+      version: ${{ steps.parse.outputs.version }}
+      is_production: ${{ steps.parse.outputs.is_production }}
+      fqdn: ${{ steps.parse.outputs.fqdn }}
+    steps:
+      - id: parse
+        uses: Yousefa7medmaher/github-reusable-deployments/.github/actions/parse-deploy-tag@main
+        with:
+          tag: ${{ github.ref_name }}
+          production_domain: ${{ env.DOMAIN }}
+          pre_production_domain: ${{ env.DOMAIN }}
+          health_check_path: /healthz
+
+  build:
+    needs: parse-tag
+    if: needs.parse-tag.outputs.action == 'deploy'
+    uses: Yousefa7medmaher/github-reusable-deployments/.github/workflows/build-push.yml@main
+    with:
+      image_name: yousef2005/taskboard-crud
+      registry: docker.io
+      context: .
+      dockerfile: Dockerfile
+      tags: |
+        ${{ needs.parse-tag.outputs.project_name }}-${{ needs.parse-tag.outputs.service_name }}-${{ needs.parse-tag.outputs.environment }}-${{ needs.parse-tag.outputs.version }}
+        ${{ needs.parse-tag.outputs.project_name }}-${{ needs.parse-tag.outputs.service_name }}-${{ needs.parse-tag.outputs.environment }}-latest
+    secrets:
+      registry_username: ${{ secrets.DOCKERHUB_USERNAME }}
+      registry_password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+  deploy:
+    needs: [parse-tag, build]
+    if: needs.parse-tag.outputs.action == 'deploy'
+    uses: Yousefa7medmaher/github-reusable-deployments/.github/workflows/deploy-docker.yml@main
+    with:
+      environment: ${{ needs.parse-tag.outputs.environment }}
+      container_name: ${{ needs.parse-tag.outputs.project_name }}-${{ needs.parse-tag.outputs.service_name }}-${{ needs.parse-tag.outputs.environment }}
+      image: yousef2005/taskboard-crud:${{ needs.parse-tag.outputs.project_name }}-${{ needs.parse-tag.outputs.service_name }}-${{ needs.parse-tag.outputs.environment }}-${{ needs.parse-tag.outputs.version }}
+      container_port: "8080"
+      host_port: "18081"
+      fqdn: ${{ needs.parse-tag.outputs.fqdn }}
+      health_check_path: /healthz
+      extra_docker_args: "-v taskboard-data:/data"
+      use_ssh_tunnel: false
+      deploy_ssh_host: ${{ vars.DEPLOY_SSH_HOST }}
+      deploy_ssh_user: ${{ vars.DEPLOY_SSH_USER }}
+      tooling_repository: Yousefa7medmaher/github-reusable-deployments
+      tooling_ref: main
+    secrets:
+      deploy_ssh_private_key: ${{ secrets.DEPLOY_SSH_PRIVATE_KEY }}
+      app_env_file: ${{ secrets.APP_ENV_FILE }}
+
+  destroy:
+    needs: parse-tag
+    if: needs.parse-tag.outputs.action == 'destroy' && needs.parse-tag.outputs.is_production == 'false'
+    uses: Yousefa7medmaher/github-reusable-deployments/.github/workflows/destroy-docker.yml@main
+    with:
+      environment: ${{ needs.parse-tag.outputs.environment }}
+      container_name: ${{ needs.parse-tag.outputs.project_name }}-${{ needs.parse-tag.outputs.service_name }}-${{ needs.parse-tag.outputs.environment }}
+      fqdn: ${{ needs.parse-tag.outputs.fqdn }}
+      use_ssh_tunnel: false
+      deploy_ssh_host: ${{ vars.DEPLOY_SSH_HOST }}
+      deploy_ssh_user: ${{ vars.DEPLOY_SSH_USER }}
+      tooling_repository: Yousefa7medmaher/github-reusable-deployments
+      tooling_ref: main
+    secrets:
+      deploy_ssh_private_key: ${{ secrets.DEPLOY_SSH_PRIVATE_KEY }}

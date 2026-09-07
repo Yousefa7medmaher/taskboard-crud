@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ app_name }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+  <main class="shell">
+    <header class="hero">
+      <div>
+        <p class="eyebrow">CRUD deployment canary</p>
+        <h1>{{ app_name }}</h1>
+        <p class="message">{{ app_message }}</p>
+      </div>
+      <span class="version">v{{ app_version }}</span>
+    </header>
+
+    <section class="panel create-panel">
+      <div>
+        <p class="eyebrow">Create</p>
+        <h2>Add a task</h2>
+      </div>
+      <form action="{{ url_for('create_task') }}" method="post" class="task-form">
+        <label>
+          Title
+          <input name="title" type="text" placeholder="Prepare EC2 deployment" required>
+        </label>
+        <label>
+          Description
+          <input name="description" type="text" placeholder="Add a short note">
+        </label>
+        <button type="submit">Add task</button>
+      </form>
+    </section>
+
+    <section class="tasks-section">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Read / Update / Delete</p>
+          <h2>Task list</h2>
+        </div>
+        <span class="count">{{ tasks|length }} total</span>
+      </div>
+
+      {% if tasks %}
+        <div class="task-list">
+          {% for task in tasks %}
+            <article class="task {{ 'is-done' if task['status'] == 'done' else '' }}">
+              <div class="task-copy">
+                <span class="task-id">#{{ task['id'] }}</span>
+                <h3>{{ task['title'] }}</h3>
+                <p>{{ task['description'] or 'No description' }}</p>
+                <small>Created {{ task['created_at'] }} UTC</small>
+              </div>
+              <div class="task-actions">
+                <form action="{{ url_for('toggle_task', task_id=task['id']) }}" method="post">
+                  <button class="secondary" type="submit">{{ 'Mark todo' if task['status'] == 'done' else 'Mark done' }}</button>
+                </form>
+                <form action="{{ url_for('delete_task', task_id=task['id']) }}" method="post">
+                  <button class="danger" type="submit">Delete</button>
+                </form>
+              </div>
+            </article>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="empty-state">
+          <strong>No tasks yet.</strong>
+          <span>Create your first task above.</span>
+        </div>
+      {% endif %}
+    </section>
+
+    <footer>
+      <span>Health: <a href="{{ url_for('healthz') }}">/healthz</a></span>
+      <span>API: <a href="{{ url_for('list_tasks') }}">/api/tasks</a></span>
+    </footer>
+  </main>
+</body>
+</html>
