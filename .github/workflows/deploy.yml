@@ -74,6 +74,15 @@ jobs:
       deploy_ssh_private_key: ${{ secrets.DEPLOY_SSH_PRIVATE_KEY }}
       app_env_file: ${{ secrets.APP_ENV_FILE }}
 
+  post-deploy:
+    needs: deploy
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Continue after deploy
+        run: echo "Continuing even if deploy failed"
+
+    
   destroy:
     needs: parse-tag
     if: needs.parse-tag.outputs.action == 'destroy' && needs.parse-tag.outputs.is_production == 'false'
