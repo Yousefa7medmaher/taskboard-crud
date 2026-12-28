@@ -1,10 +1,10 @@
-# Taskboard CRUD
+<p align="center"><img src="./.github/assets/header.svg" width="100%" alt="Taskboard. A small Flask task manager used to prove the deployment pipeline: health check, rollback and all."/></p>
 
 > A small Flask task manager used as a real deployment canary for the reusable GitHub Actions pipeline.
 
 Taskboard is intentionally simple: it gives you a visible web UI, a working CRUD flow, a health endpoint, a Docker image, and a complete EC2 deployment workflow. Once this example deploys successfully, you can replace the app code with a real service while keeping the deployment system.
 
-## What It Includes
+## <img src="./.github/assets/icon-features.svg" width="30" align="top" alt=""/> What It Includes
 
 | Capability | Details |
 | --- | --- |
@@ -16,7 +16,7 @@ Taskboard is intentionally simple: it gives you a visible web UI, a working CRUD
 | Deployment port | EC2 loopback port `18081` |
 | CI/CD | Build, push, SSH deploy, Nginx routing, and rollback |
 
-## Application Routes
+## <img src="./.github/assets/icon-api.svg" width="30" align="top" alt=""/> Application Routes
 
 | Method | Route | Purpose |
 | --- | --- | --- |
@@ -27,7 +27,7 @@ Taskboard is intentionally simple: it gives you a visible web UI, a working CRUD
 | `GET` | `/api/tasks` | List tasks as JSON |
 | `GET` | `/healthz` | Lightweight deployment health check |
 
-## Project Structure
+## <img src="./.github/assets/icon-structure.svg" width="30" align="top" alt=""/> Project Structure
 
 ```text
 sample-python-app/
@@ -41,7 +41,7 @@ sample-python-app/
 └── README.md
 ```
 
-## Run Locally with Python
+## <img src="./.github/assets/icon-usage.svg" width="30" align="top" alt=""/> Run Locally with Python
 
 From this directory:
 
@@ -69,7 +69,7 @@ http://127.0.0.1:8080/
 
 The local SQLite file is created at `./data/taskboard.db` when using the default local configuration. The `data/` directory is ignored by Git.
 
-## Run Locally with Docker
+## <img src="./.github/assets/icon-docker.svg" width="30" align="top" alt=""/> Run Locally with Docker
 
 Build the image:
 
@@ -102,7 +102,7 @@ Stop the local container:
 docker rm -f taskboard-local
 ```
 
-## Deploy to EC2 with GitHub Actions
+## <img src="./.github/assets/icon-cicd.svg" width="30" align="top" alt=""/> Deploy to EC2 with GitHub Actions
 
 The application workflow is already included at:
 
@@ -265,7 +265,7 @@ Open:
 https://crud-taskboard-testing.example.com/
 ```
 
-## Deployment Configuration
+## <img src="./.github/assets/icon-config.svg" width="30" align="top" alt=""/> Deployment Configuration
 
 | Setting | Value |
 | --- | --- |
@@ -284,7 +284,7 @@ extra_docker_args: "-v taskboard-data:/data"
 
 This named volume keeps the SQLite database when the deployment replaces the container. For a real production application, use PostgreSQL or a managed database instead of SQLite inside a single EC2 instance.
 
-## Test Rollback
+## <img src="./.github/assets/icon-warning.svg" width="30" align="top" alt=""/> Test Rollback
 
 The reusable `deploy.sh` script keeps the previous container until the new container passes its local health check. If the new version fails:
 
@@ -300,7 +300,7 @@ docker ps
 docker logs --tail 100 crud-taskboard-testing
 ```
 
-## Destroy a Testing Deployment
+## <img src="./.github/assets/icon-warning.svg" width="30" align="top" alt=""/> Destroy a Testing Deployment
 
 Only use this for non-production environments:
 
@@ -311,7 +311,7 @@ git push origin destroy-taskboard.crud.testing.1.0.0
 
 The destroy workflow disables the Nginx vhost and removes the Docker container. Production destruction is blocked by the reusable workflow.
 
-## Troubleshooting
+## <img src="./.github/assets/icon-warning.svg" width="30" align="top" alt=""/> Troubleshooting
 
 ### The tag is rejected
 
@@ -344,6 +344,6 @@ curl -v https://crud-taskboard-testing.example.com/healthz
 
 The workflow checks out `Yousefa7medmaher/github-reusable-deployments` at `tooling_ref`. If the application uses `main`, changes on `main` are required. For production, create a release tag and update the application workflow deliberately.
 
-## Next Step
+## <img src="./.github/assets/icon-roadmap.svg" width="30" align="top" alt=""/> Next Step
 
 Once this canary deploys successfully, replace `app.py` and the UI with your real service. Keep the health endpoint, container port contract, and deployment workflow stable while you evolve the application.
